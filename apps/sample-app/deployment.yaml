@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: sample-app
-          image: localhost:5000/sample-app:v1
+          image: localhost:5000/simpleapp:v1
           imagePullPolicy: Always
           ports:
             - containerPort: 8000
