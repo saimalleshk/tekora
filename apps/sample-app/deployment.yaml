@@ -5,22 +5,22 @@ metadata:
   namespace: apps
   labels:
     app: sample-app
-  spec:
-    replicas: 2
-    selector:
-      matchLabels:
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: sample-app
+  template:
+    metadata:
+      labels:
         app: sample-app
-    template:
-      metadata:
-        labels:
-          app: sample-app
-      spec:
-        containers:
-          - name: sample-app
-            image: localhost:5000/simpleapp:v1
-            imagePullPolicy: Always
-            ports:
-              - containerPort: 8000
+    spec:
+      containers:
+        - name: sample-app
+          image: localhost:5000/sample-app:v1
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8000
           env:
             - name: ENV
               value: "dev"

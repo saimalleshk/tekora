@@ -5,10 +5,10 @@ metadata:
   namespace: apps
   labels:
     app: sample-app
-  spec:
-    type: ClusterIP
-    selector:
-      app: sample-app
+spec:
+  type: ClusterIP
+  selector:
+    app: sample-app
   ports:
     - port: 80
       targetPort: 8000
