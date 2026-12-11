@@ -4,10 +4,8 @@ import joblib
 import os
 
 app = FastAPI(title="Fraud Detection API")
-
 Instrumentator().instrument(app).expose(app, endpoint="/metrics")
 
-# Load model
 model_path = os.path.join(os.path.dirname(__file__), "model", "fraud_model.pkl")
 model = joblib.load(model_path)
 
@@ -35,3 +33,4 @@ def predict(data: dict):
         "is_fraud": bool(prediction == 1),
         "fraud_probability": round(float(probability), 4)
     }
+

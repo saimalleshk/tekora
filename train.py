@@ -1,96 +1,54 @@
 import pandas as pd
+import numpy as np
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import accuracy_score
 import joblib
 import os
 
-# 1. Create training data (200 fake transactions)
-data = {
-    "amount": [100, 5000, 200, 8000, 1500, 300, 9000, 400, 10000, 2500,
-               120, 6000, 300, 7000, 1100, 400, 9500, 600, 11000, 2800,
-               90, 5500, 220, 8500, 1300, 350, 8800, 450, 10500, 2600,
-               110, 5800, 240, 8200, 1400, 380, 9200, 420, 10800, 2700,
-               130, 6200, 260, 8400, 1500, 400, 9400, 440, 11200, 2900,
-               100, 5000, 200, 8000, 1500, 300, 9000, 400, 10000, 2500,
-               120, 6000, 300, 7000, 1100, 400, 9500, 600, 11000, 2800,
-               90, 5500, 220, 8500, 1300, 350, 8800, 450, 10500, 2600,
-               110, 5800, 240, 8200, 1400, 380, 9200, 420, 10800, 2700,
-               130, 6200, 260, 8400, 1500, 400, 9400, 440, 11200, 2900,
-               100, 5000, 200, 8000, 1500, 300, 9000, 400, 10000, 2500],
-    "hour_of_day": [2, 3, 14, 22, 5, 10, 23, 8, 1, 16,
-                    3, 2, 21, 4, 12, 19, 0, 7, 20, 13,
-                    1, 11, 4, 15, 3, 9, 0, 17, 2, 8,
-                    5, 1, 22, 6, 21, 11, 23, 10, 0, 14,
-                    3, 4, 19, 2, 5, 8, 1, 20, 16, 10,
-                    2, 3, 14, 22, 5, 10, 23, 8, 1, 16,
-                    3, 2, 21, 4, 12, 19, 0, 7, 20, 13,
-                    1, 11, 4, 15, 3, 9, 0, 17, 2, 8,
-                    5, 1, 22, 6, 21, 11, 23, 10, 0, 14,
-                    3, 4, 19, 2, 5, 8, 1, 20, 16, 10,
-                    2, 3, 14, 22, 5, 10, 23, 8, 1, 16],
-    "is_international": [1, 1, 0, 1, 0, 0, 1, 0, 1, 0,
-                         1, 0, 0, 1, 0, 0, 1, 0, 1, 0,
-                         1, 0, 0, 1, 0, 0, 1, 0, 1, 0,
-                         1, 0, 0, 1, 0, 0, 1, 0, 1, 0,
-                         1, 0, 0, 1, 0, 0, 1, 0, 1, 0,
-                         1, 0, 0, 1, 0, 0, 1, 0, 1, 0,
-                         1, 0, 0, 1, 0, 0, 1, 0, 1, 0,
-                         1, 0, 0, 1, 0, 0, 1, 0, 1, 0,
-                         1, 0, 0, 1, 0, 0, 1, 0, 1, 0,
-                         1, 0, 0, 1, 0, 0, 1, 0, 1, 0],
-    "distance_from_home": [500, 2000, 50, 1800, 100, 30, 1500, 20, 3000, 1500,
-                           200, 1000, 40, 900, 80, 25, 1600, 100, 4000, 1600,
-                           220, 1100, 60, 1900, 120, 40, 1400, 80, 3200, 1600,
-                           250, 1200, 50, 950, 90, 45, 1700, 70, 3500, 1500,
-                           300, 1300, 70, 1000, 100, 50, 1800, 90, 3800, 1700,
-                           200, 2000, 50, 1800, 100, 30, 1500, 20, 3000, 1500,
-                           220, 1000, 40, 900, 80, 25, 1600, 100, 4000, 1600,
-                           200, 1100, 60, 1900, 120, 40, 1400, 80, 3200, 1600,
-                           250, 1200, 50, 950, 90, 45, 1700, 70, 3500, 1500,
-                           300, 1300, 70, 1000, 100, 50, 1800, 90, 3800, 1700,
-                           200, 2000, 50, 1800, 100, 30, 1500, 20, 3000, 1500],
-    "previous_transactions_last_24h": [1, 5, 1, 6, 3, 1, 7, 2, 8, 4,
-                                       1, 5, 1, 6, 3, 1, 7, 2, 8, 4,
-                                       1, 5, 1, 6, 3, 1, 7, 2, 8, 4,
-                                       1, 5, 1, 6, 3, 1, 7, 2, 8, 4,
-                                       1, 5, 1, 6, 3, 1, 7, 2, 8, 4,
-                                       1, 5, 1, 6, 3, 1, 7, 2, 8, 4,
-                                       1, 5, 1, 6, 3, 1, 7, 2, 8, 4,
-                                       1, 5, 1, 6, 3, 1, 7, 2, 8, 4,
-                                       1, 5, 1, 6, 3, 1, 7, 2, 8, 4,
-                                       1, 5, 1, 6, 3, 1, 7, 2, 8, 4],
-    "is_fraud": [1, 1, 0, 1, 0, 0, 1, 0, 1, 0,
-                 1, 0, 0, 1, 0, 0, 1, 0, 1, 0,
-                 1, 0, 0, 1, 0, 0, 1, 0, 1, 0,
-                 1, 0, 0, 1, 0, 0, 1, 0, 1, 0,
-                 1, 0, 0, 1, 0, 0, 1, 0, 1, 0,
-                 1, 0, 0, 1, 0, 0, 1, 0, 1, 0,
-                 1, 0, 0, 1, 0, 0, 1, 0, 1, 0,
-                 1, 0, 0, 1, 0, 0, 1, 0, 1, 0,
-                 1, 0, 0, 1, 0, 0, 1, 0, 1, 0,
-                 1, 0, 0, 1, 0, 0, 1, 0, 1, 0]
-}
+np.random.seed(42)
+n = 1000
 
-df = pd.DataFrame(data)
+amount = np.round(np.random.lognormal(mean=7.0, sigma=0.9, size=n), 2)
+hour_of_day = np.random.randint(0, 24, size=n)
+is_international = np.random.binomial(1, 0.3, size=n)
+distance_from_home = np.round(np.random.exponential(scale=500, size=n), 2)
+previous_transactions_last_24h = np.random.randint(1, 10, size=n)
 
-# 2. Split features (X) and labels (y)
+# Simple fraud rule to create labels: high amount + international + night time + many recent txns
+is_fraud = ((amount > 4000) &
+            (is_international == 1) &
+            ((hour_of_day <= 4) | (hour_of_day >= 22)) &
+            (previous_transactions_last_24h >= 4)).astype(int)
+
+# Add 2% noise so model has to learn, not just memorize rule
+mask = np.random.rand(n) < 0.02
+is_fraud[mask] = 1 - is_fraud[mask]
+
+df = pd.DataFrame({
+    "amount": amount,
+    "hour_of_day": hour_of_day,
+    "is_international": is_international,
+    "distance_from_home": distance_from_home,
+    "previous_transactions_last_24h": previous_transactions_last_24h,
+    "is_fraud": is_fraud
+})
+
+print("Total rows:", len(df))
+print("Fraud rows:", df["is_fraud"].sum())
+
 X = df.drop("is_fraud", axis=1)
 y = df["is_fraud"]
 
-# 3. Train/test split (use 80% for training, 20% for testing)
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
 
-# 4. Train a Random Forest model
-model = RandomForestClassifier(n_estimators=10, random_state=42)
+model = RandomForestClassifier(n_estimators=100, random_state=42)
 model.fit(X_train, y_train)
 
-# 5. Check accuracy
-predictions = model.predict(X_test)
-print("Accuracy:", accuracy_score(y_test, predictions))
+pred = model.predict(X_test)
+print("Accuracy:", accuracy_score(y_test, pred))
 
-# 6. Save trained model to file
-os.makedirs("model", exist_ok=True)
-joblib.dump(model, "model/fraud_model.pkl")
-print("Model saved to model/fraud_model.pkl")
+os.makedirs("apps/fraud-app/model", exist_ok=True)
+joblib.dump(model, "apps/fraud-app/model/fraud_model.pkl")
+print("Model saved to apps/fraud-app/model/fraud_model.pkl")
 

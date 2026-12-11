@@ -18,7 +18,7 @@ spec:
       containers:
         - name: fraud-app
           image: localhost:5000/fraud-app:v1
-          imagePullPolicy: Always
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8000
           env:
@@ -43,3 +43,4 @@ spec:
               port: 8000
             initialDelaySeconds: 3
             periodSeconds: 5
+
