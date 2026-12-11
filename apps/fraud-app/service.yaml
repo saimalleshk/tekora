@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: fraud-app
+  namespace: apps
+  labels:
+    app: fraud-app
+spec:
+  type: ClusterIP
+  selector:
+    app: fraud-app
+  ports:
+    - port: 80
+      targetPort: 8000

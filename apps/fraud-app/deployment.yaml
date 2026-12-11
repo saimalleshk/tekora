@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fraud-app
+  namespace: apps
+  labels:
+    app: fraud-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: fraud-app
+  template:
+    metadata:
+      labels:
+        app: fraud-app
+    spec:
+      containers:
+        - name: fraud-app
+          image: localhost:5000/fraud-app:v1
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8000
+          env:
+            - name: ENV
+              value: "dev"
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 3
+            periodSeconds: 5
